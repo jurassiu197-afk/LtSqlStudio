@@ -1,0 +1,181 @@
+/* =====================================================================
+   Administravimas: apžvalgos kortelės, grafikai, vartotojų ir bazių
+   lentelės.
+   ===================================================================== */
+
+.admin-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+.admin-head .lead { margin-top: 8px; font-size: 1rem; }
+
+.subnav { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); }
+.subnav-link {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
+  color: var(--muted); font-weight: 600; font-size: 0.9rem; text-decoration: none;
+  transition: color 0.2s, background-color 0.25s;
+}
+.subnav-link:hover { color: var(--text); }
+.subnav-link[aria-current='page'] { background: var(--amber); color: var(--amber-ink); }
+
+.admin-body { display: grid; gap: 18px; }
+
+/* ---------- Kortelės su skaičiais ---------- */
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.tile {
+  position: relative; display: grid; gap: 4px; padding: 20px 22px 18px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel);
+  transition: border-color 0.25s, transform 0.35s var(--ease);
+}
+.tile::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--tide) 16%, transparent), transparent 70%);
+}
+.tile:hover { border-color: var(--line-strong); }
+.tile:hover::before { opacity: 1; }
+.tile-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 8px; border-radius: 10px; background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber-bright); }
+.tile-label { color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.tile-value { font-family: var(--font-display); font-size: clamp(2.2rem, 1.6rem + 1.6vw, 3rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.tile-note { color: var(--faint); font-size: 0.82rem; line-height: 1.4; }
+
+/* ---------- Skydeliai ---------- */
+
+.panel-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.panel-grid .panel { grid-column: span 3; }
+.panel-grid .wide-panel { grid-column: span 6; }
+.panel-grid .panel:nth-child(2) { grid-column: span 2; }
+.panel-grid .panel:nth-child(3) { grid-column: span 4; }
+
+.panel { padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); min-width: 0; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.panel-head h2 { font-size: 1.1rem; }
+
+/* ---------- Grafikai ---------- */
+
+.c-amber { --c: var(--amber); }
+.c-tide { --c: var(--tide); }
+.c-coral { --c: var(--coral); }
+.c-sand { --c: var(--sand); }
+.c-slate { --c: var(--slate); }
+
+.chart { position: relative; }
+.chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+.axis { fill: var(--faint); font-family: var(--font-body); font-size: 11px; }
+.guide { stroke: var(--line-strong); stroke-dasharray: 3 4; }
+.line { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.5s var(--ease) 0.1s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.area { opacity: 0; animation: fadeIn 1s var(--ease) 0.5s forwards; }
+@keyframes fadeIn { to { opacity: 1; } }
+.stop-top { stop-color: var(--c); stop-opacity: 0.32; }
+.stop-bottom { stop-color: var(--c); stop-opacity: 0; }
+.dot { fill: var(--c); stroke: var(--panel-solid); stroke-width: 2; transition: opacity 0.15s; pointer-events: none; }
+.bar { fill: var(--c); transform-box: fill-box; transform-origin: bottom; animation: grow 0.8s var(--ease) backwards; transition: filter 0.2s; }
+.bar:hover { filter: brightness(1.2); }
+@keyframes grow { from { transform: scaleY(0); } }
+
+.chart-tip {
+  position: absolute; z-index: 5; padding: 8px 12px; pointer-events: none; white-space: nowrap;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel-solid);
+  box-shadow: var(--shadow); font-size: 0.82rem; line-height: 1.45;
+}
+.chart-tip div:first-child { font-weight: 650; }
+
+.donut { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; }
+.donut-ring { position: relative; width: 150px; height: 150px; }
+.donut-svg { width: 100%; height: 100%; }
+.donut-track { stroke: var(--line); }
+.donut-seg { stroke: var(--c); stroke-linecap: butt; transition: stroke-dasharray 1.1s var(--ease); }
+.donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut-center strong { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; }
+.donut-center span { margin-top: 2px; font-size: 0.74rem; color: var(--muted); }
+
+.legend { display: grid; gap: 8px; }
+.legend li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
+.legend li b { margin-left: auto; padding-left: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+.legend.inline { display: flex; gap: 16px; }
+.swatch { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+
+/* ---------- Sąrašai skydeliuose ---------- */
+
+.ranking { display: grid; gap: 12px; }
+.ranking li { display: grid; grid-template-columns: minmax(70px, 120px) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 0.92rem; }
+.ranking a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-decoration: none; color: var(--text); }
+.ranking a:hover { color: var(--tide); }
+.rank-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.rank-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--tide), var(--amber)); transform-origin: left; animation: growX 1s var(--ease) backwards; }
+@keyframes growX { from { transform: scaleX(0); } }
+.ranking b { font-variant-numeric: tabular-nums; }
+
+.people { display: grid; gap: 4px; }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.people a { text-decoration: none; color: inherit; min-width: 0; }
+.when { flex: none; font-size: 0.82rem; color: var(--faint); }
+
+.user-cell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-cell > div { display: grid; min-width: 0; line-height: 1.3; }
+.user-cell strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.user-cell > div > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; color: var(--muted); }
+
+/* ---------- Įrankių juosta ir lentelės ---------- */
+
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.toolbar select { width: auto; min-width: 180px; }
+.search { position: relative; flex: 1; min-width: 240px; max-width: 460px; display: block; }
+.search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.search input { padding-left: 42px; border-radius: 999px; }
+.result-count { margin-left: auto; font-size: 0.88rem; color: var(--muted); }
+.results { display: grid; gap: 12px; }
+
+.admin-grid td { vertical-align: middle; }
+.admin-grid .row-link { display: block; color: inherit; text-decoration: none; }
+.admin-grid tr.clickable { cursor: pointer; }
+.admin-grid .row-actions { display: inline-flex; gap: 6px; }
+
+.status-pill { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; white-space: nowrap; }
+.sql-peek summary { cursor: pointer; }
+.sql-peek summary:hover { color: var(--tide); }
+.sql-peek .sql-view { margin-top: 8px; border-radius: var(--radius-sm); }
+.sql-peek .gloss-note { margin-top: 6px; }
+
+/* ---------- Vartotojo puslapis ---------- */
+
+.user-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px; align-items: start;
+  padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel);
+}
+.user-head-text { display: grid; gap: 6px; min-width: 0; }
+.user-head-text h2 { font-size: 1.7rem; }
+.user-head-text p { color: var(--muted); overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+.you { font-family: var(--font-body); font-weight: 500; font-size: 1rem; color: var(--muted); }
+.actions.stack { display: grid; gap: 8px; justify-items: stretch; min-width: 250px; }
+.actions.stack .btn { justify-content: flex-start; }
+
+.mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mini-stats > div { display: grid; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.mini-stats strong { font-family: var(--font-display); font-size: 1.9rem; letter-spacing: -0.02em; }
+.mini-stats span { color: var(--muted); font-size: 0.88rem; }
+
+/* ---------- Siauri ekranai ---------- */
+
+@media (max-width: 960px) {
+  .panel-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel-grid .panel, .panel-grid .wide-panel,
+  .panel-grid .panel:nth-child(2), .panel-grid .panel:nth-child(3) { grid-column: auto; }
+  .user-head { grid-template-columns: auto minmax(0, 1fr); }
+  .actions.stack { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); min-width: 0; }
+}
+
+@media (max-width: 640px) {
+  .subnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--radius); width: 100%; }
+  .subnav-link { justify-content: center; padding-inline: 10px; white-space: nowrap; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile { padding: 14px 14px 12px; }
+  .tile-icon { margin-bottom: 4px; }
+  .tile-value { font-size: 1.9rem; }
+  .donut { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .mini-stats { grid-template-columns: minmax(0, 1fr); }
+  .user-head { padding: 18px; }
+  .search { min-width: 0; max-width: none; }
+}
+
+.chart-host { width: 100%; min-width: 0; }

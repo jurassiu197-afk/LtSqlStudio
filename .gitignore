@@ -1,0 +1,17 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.log
+
+# Slaptos reikšmės: NIEKADA nedėkite API rakto į saugyklą
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+*.pfx
+
+# Eksperimentų failai, sugeneruoti jūsų kompiuteryje (galite įtraukti rankiniu būdu į eksperimentai/rezultatai/)
+/eksperimentai/*.csv

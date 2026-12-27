@@ -1,0 +1,227 @@
+/* =====================================================================
+   Komandų juosta, vaizdo juosta (filtras, rikiavimas), įrašo forma,
+   ataskaitos, sistemų šablonai, pagalba ir spausdinimas.
+   ===================================================================== */
+
+.c-mint { --c: var(--mint); }
+
+/* ---------- Komandų juosta ---------- */
+
+.cmd-bar {
+  display: grid; gap: 10px; margin-bottom: 22px; padding: 16px 18px 14px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tide) 7%, var(--panel)), var(--panel));
+  box-shadow: var(--shadow);
+}
+
+.cmd-form { display: flex; align-items: center; gap: 10px; }
+.cmd-form.busy { opacity: 0.85; }
+
+.cmd-input {
+  flex: 1; min-width: 0; min-height: 52px; padding: 0 18px; border-radius: 999px;
+  font-family: var(--font-display); font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem); letter-spacing: -0.005em;
+}
+
+.cmd-mic {
+  position: relative; flex: none; display: grid; place-items: center; width: 52px; height: 52px;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--field); color: var(--tide);
+  cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.cmd-mic:hover:not(:disabled) { border-color: var(--tide); background: color-mix(in srgb, var(--tide) 14%, transparent); }
+.cmd-mic:disabled { opacity: 0.4; cursor: not-allowed; }
+.cmd-mic.listening { background: var(--coral); border-color: var(--coral); color: #2a0600; }
+.cmd-mic.listening::after {
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid var(--coral); opacity: 0.6; animation: micPulse 1.3s ease-out infinite;
+}
+@keyframes micPulse { from { transform: scale(0.9); opacity: 0.7; } to { transform: scale(1.35); opacity: 0; } }
+
+.cmd-send { flex: none; min-height: 52px; padding: 0 22px; border-radius: 999px; gap: 8px; }
+
+.cmd-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
+.cmd-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmd-examples:empty { display: none; }
+.cmd-auto { display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); cursor: pointer; }
+.cmd-auto input { width: 16px; height: 16px; min-height: 0; accent-color: var(--tide); }
+
+.cmd-status { min-height: 1.4em; font-size: 0.95rem; color: var(--muted); }
+.cmd-status:empty { display: none; }
+.cmd-status.is-ok { color: var(--text); }
+.cmd-status.is-warn { color: var(--amber-bright); }
+.cmd-status.is-error { color: var(--coral); }
+.cmd-status.is-busy, .cmd-status.is-listening { color: var(--tide); }
+
+.cmd-output { display: grid; gap: 12px; }
+.cmd-output:empty { display: none; }
+.cmd-card-holder { display: grid; }
+
+.sql-details { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 12px; }
+.sql-details summary { cursor: pointer; font-size: 0.86rem; color: var(--muted); }
+.sql-details pre { margin-top: 8px; overflow-x: auto; }
+
+.plain-list { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; color: var(--muted); }
+
+/* ---------- Vaizdo juosta (filtras, rikiavimas) ---------- */
+
+.view-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 4px 0 14px; }
+.view-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.view-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.view-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 6px 5px 11px;
+  border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.86rem; color: var(--text);
+  background: color-mix(in srgb, var(--tide) 9%, transparent);
+}
+.view-chip.sort { background: color-mix(in srgb, var(--amber) 11%, transparent); }
+.view-chip.limit { background: color-mix(in srgb, var(--sand) 12%, transparent); }
+.view-chip button {
+  display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--muted); cursor: pointer;
+}
+.view-chip button:hover { background: color-mix(in srgb, var(--coral) 22%, transparent); color: var(--text); }
+.chip-join { font-size: 0.8rem; color: var(--faint); }
+
+.grid th.sortable { padding: 0; }
+.grid th.sortable .th-sort {
+  display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 10px 14px;
+  border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; text-align: inherit; cursor: pointer;
+}
+.grid th.sortable.num .th-sort { justify-content: flex-end; }
+.grid th.sortable .th-sort:hover { color: var(--tide); }
+.grid th.sortable .col-type-hint { display: block; padding: 0 14px 8px; margin-top: -6px; }
+.sort-arrow { color: var(--amber); font-weight: 700; }
+.grid td.empty-cell { padding: 22px; text-align: center; color: var(--muted); }
+
+/* ---------- Įrašo forma ---------- */
+
+.rec-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+.rec-field { margin-bottom: 14px; }
+.rec-field .field-label em { margin-left: 8px; font-style: normal; font-weight: 400; font-size: 0.78rem; color: var(--faint); }
+.rec-field.from-command input, .rec-field.from-command select {
+  border-color: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 18%, transparent);
+}
+.from-cmd-tag {
+  margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600;
+  background: color-mix(in srgb, var(--amber) 22%, transparent); color: var(--amber-bright);
+}
+
+/* ---------- Ataskaita ---------- */
+
+.report-card {
+  display: grid; gap: 14px; padding: 20px 22px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg); background: var(--panel-solid);
+}
+.rep-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rep-head h3 { font-size: 1.15rem; }
+.rep-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rep-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.pill {
+  padding: 5px 13px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent;
+  color: var(--muted); font: inherit; font-size: 0.86rem; cursor: pointer;
+}
+.pill:hover { color: var(--text); border-color: var(--tide); }
+.pill[aria-pressed='true'] { background: var(--tide); border-color: var(--tide); color: var(--tide-ink); }
+.rep-body { display: grid; gap: 14px; }
+.rep-chart { min-width: 0; }
+.rep-svg { display: block; width: 100%; height: auto; max-height: 340px; overflow: visible; }
+.rep-grid { stroke: var(--line); stroke-width: 1; }
+.rep-axis { fill: var(--muted); font-size: 11.5px; font-family: var(--font-body); }
+.rep-bar { fill: var(--tide); }
+.rep-bar:hover { fill: var(--amber); }
+.rep-line { fill: none; stroke: var(--amber); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rep-area { fill: color-mix(in srgb, var(--amber) 14%, transparent); }
+.rep-dot { fill: var(--panel-solid); stroke: var(--amber); stroke-width: 2.4; }
+.rep-axis-note { font-size: 0.8rem; color: var(--faint); }
+.rep-pie { display: grid; place-items: center; padding: 6px 0; }
+.rep-kpi { display: grid; gap: 4px; padding: 10px 0; }
+.rep-kpi strong { font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1; color: var(--amber-bright); }
+.rep-kpi span { color: var(--muted); }
+.rep-table { max-height: 320px; }
+.rep-table tfoot th, .rep-table tfoot td { font-weight: 700; border-top: 1px solid var(--line-strong); }
+.rep-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.rep-tools .spacer { flex: 1; }
+
+/* ---------- Pagalba ---------- */
+
+.help-card { padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--panel-solid); }
+.help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px 24px; }
+.help-group h4 { font-size: 1rem; }
+.help-group ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.example-link {
+  padding: 0; border: 0; background: transparent; color: var(--tide); font: inherit; font-size: 0.9rem;
+  text-align: left; cursor: pointer;
+}
+.example-link:hover { text-decoration: underline; }
+
+/* ---------- Sistemų šablonai ---------- */
+
+.sys-tables { display: grid; gap: 10px; margin: 12px 0 16px; }
+.sys-table { padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); }
+.sys-table h4 { display: flex; align-items: center; gap: 10px; font-size: 0.98rem; }
+.sys-table .count { margin-left: auto; font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+.sys-table p { margin-top: 4px; font-size: 0.86rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.tpl-card {
+  display: grid; gap: 8px; align-content: start; padding: 16px 18px; border: 1px solid var(--line);
+  border-radius: var(--radius-lg); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  transition: transform 0.3s var(--ease), border-color 0.25s, box-shadow 0.3s;
+}
+.tpl-card:hover { transform: translateY(-3px); border-color: var(--tide); box-shadow: var(--shadow); }
+.tpl-card h3 { font-size: 1.05rem; }
+.tpl-card p { font-size: 0.88rem; color: var(--muted); }
+.tpl-card .tpl-tables { font-size: 0.8rem; color: var(--faint); }
+
+/* ---------- Pagalbos puslapis ---------- */
+
+.manual { display: grid; gap: 18px; max-width: 920px; }
+.manual section { padding: 20px 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); }
+.manual h2 { font-size: 1.2rem; margin-bottom: 8px; }
+.manual p, .manual li { color: var(--muted); }
+.manual ul, .manual ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.manual code { padding: 1px 6px; border-radius: 6px; background: var(--code-bg); color: var(--text); font-family: var(--font-mono); font-size: 0.86em; }
+
+@media (max-width: 720px) {
+  .cmd-bar { padding: 12px; }
+  .cmd-form { flex-wrap: wrap; }
+  .cmd-input { order: 1; flex-basis: 100%; }
+  .cmd-mic { order: 2; }
+  .cmd-send { order: 3; flex: 1; }
+  .rec-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cmd-mic.listening::after { animation: none; }
+}
+
+/* ---------- Spausdinimas (PDF) ---------- */
+
+#print-root { display: none; }
+
+@media print {
+  body.printing > *:not(#print-root) { display: none !important; }
+  body.printing { background: #fff !important; }
+  body.printing #print-root { display: block !important; padding: 0; color: #111; font-family: var(--font-body); }
+  body.printing #print-root .no-print { display: none !important; }
+  body.printing #print-root .report-card { border: 0; background: #fff; padding: 0; color: #111; }
+  body.printing #print-root h3 { color: #111; }
+  body.printing #print-root .hint, body.printing #print-root .rep-axis-note { color: #444; }
+  body.printing #print-root .rep-axis { fill: #333; }
+  body.printing #print-root .rep-grid { stroke: #ccc; }
+  body.printing #print-root .rep-bar { fill: #1f8f8a; }
+  body.printing #print-root .rep-line { stroke: #d17f00; }
+  body.printing #print-root .rep-area { fill: rgba(209, 127, 0, 0.14); }
+  body.printing #print-root .rep-dot { fill: #fff; stroke: #d17f00; }
+  body.printing #print-root .table-wrap { max-height: none !important; overflow: visible !important; border: 0; }
+  body.printing #print-root table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+  body.printing #print-root th, body.printing #print-root td { border-bottom: 1px solid #bbb; padding: 4px 8px; color: #111; background: #fff !important; text-align: left; }
+  body.printing #print-root td.num, body.printing #print-root th.num { text-align: right; }
+  body.printing #print-root .donut-center strong, body.printing #print-root .legend li, body.printing #print-root .legend li b { color: #111; }
+  body.printing #print-root .donut-track { stroke: #ddd; }
+  body.printing #print-root .c-tide { --c: #1f8f8a; }
+  body.printing #print-root .c-amber { --c: #d17f00; }
+  body.printing #print-root .c-coral { --c: #d4513f; }
+  body.printing #print-root .c-sand { --c: #a58a43; }
+  body.printing #print-root .c-slate { --c: #6b8496; }
+  body.printing #print-root .c-mint { --c: #2f9a54; }
+}
